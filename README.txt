@@ -14,6 +14,17 @@ UPDATING BY HAND (only from a version without the Updates setting)
    4. Copy everything from this zip into your project folder and let it merge and replace files.
    5. Double-click QuarterMileLadder.uproject and choose Yes when it asks to rebuild.
 
+SHARING THE GAME WITH OTHERS
+   1. Open the project, press Play once to check that it works, then close Unreal.
+   2. Double-click Share Game.bat. It builds a finished game without the source code: 20 minutes or more the first time.
+   3. Try it from Saved\Share\Build\Quarter Mile Ladder.
+   4. Post QuarterMileLadder-Windows.zip and latest.json (both in Saved\Share) as a release on the players' GitHub page.
+      Share Game can open that page for you. Players' copies then offer the new version by themselves.
+   The page is set in Updater\Share\repo.txt. It has to be public. The page with the source code does not.
+
+NEW IN VERSION 1.2.0
+   Share Game makes a version that other people can play without Unreal.
+
 NEW IN VERSION 1.1.0
    The game can update itself (see UPDATES).
    Sponsor races (Racing tab, fame 70 and up): eight timed events on the sponsors' own drag strip and three circuits.
@@ -101,7 +112,7 @@ NVIDIA DLSS (RTX graphics cards only)
    DLSS and StreamlineNGXCommon. Restart Unreal, then pick Settings > Graphics > Upscaler > NVIDIA DLSS and a render resolution.
    The plugin has to be made for the Unreal version you use. Keep one copy only: two copies of the same plugin clash.
    On other graphics cards the button stays grey and the game works as before. Frame generation is not used.
-   Sharing the game? NVIDIA's license lets you share a finished, packaged game with DLSS in it, but not the plugin files themselves.
+   NVIDIA's license lets you share a finished, packaged game with DLSS in it, but not the plugin files themselves.
 
 IF THE REBUILD FAILS
    Open Saved\Logs\QuarterMileLadder.log if it exists. Otherwise right-click QuarterMileLadder.uproject,

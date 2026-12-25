@@ -8,3 +8,8 @@ People
 Announcer voice
    Clips made with Kokoro-82M, a speech model by hexgrad released under the Apache 2.0 licence (voice am_michael).
    huggingface.co/hexgrad/Kokoro-82M
+
+Engine
+   Quarter Mile Ladder uses Unreal Engine. Unreal is a trademark or registered trademark of Epic Games, Inc.
+   in the United States of America and elsewhere.
+   Unreal Engine, Copyright 1998 - 2026, Epic Games, Inc. All rights reserved.

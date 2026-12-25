@@ -213,6 +213,11 @@ void SQmlUI::Notice()
 // a newer version is out: offered at the top of every page until it is installed or put off
 void SQmlUI::UpdateBar()
 {
+#if WITH_EDITOR
+	const TCHAR* const Promise = TEXT("\nUnreal closes, the game is rebuilt and opens again. Your career is kept.");
+#else
+	const TCHAR* const Promise = TEXT("\nThe game closes for the update and opens again. Your career is kept.");
+#endif
 	QmlUpdate::FState& U = QmlUpdate::Get();
 	if (U.bStarted)
 	{
@@ -220,7 +225,7 @@ void SQmlUI::UpdateBar()
 	}
 	else if (!U.Next.IsEmpty() && !U.bLater)
 	{
-		Row(TEXT("Version ") + U.Next + TEXT(" is out"), U.Notes + TEXT("\nUnreal closes, the game is rebuilt and opens again. Your career is kept."), Choose(TEXT("Update"), true, [this]() { D->wantSave = true; QmlUpdate::Install(); }, true), Cyan, -1, Choose(TEXT("Later"), true, []() { QmlUpdate::Get().bLater = true; QmlUpdate::Get().Changes++; }));
+		Row(TEXT("Version ") + U.Next + TEXT(" is out"), U.Notes + Promise, Choose(TEXT("Update"), true, [this]() { D->wantSave = true; QmlUpdate::Install(); }, true), Cyan, -1, Choose(TEXT("Later"), true, []() { QmlUpdate::Get().bLater = true; QmlUpdate::Get().Changes++; }));
 	}
 }
 

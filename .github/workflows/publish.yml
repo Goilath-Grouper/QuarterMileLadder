@@ -39,7 +39,7 @@ jobs:
         run: printf '%s\n' Source/QuarterMileLadder/Game/*.cpp | xargs -P 4 -I{} g++ -std=c++20 -fsyntax-only {}
 
       - name: Test the updater
-        run: bash .github/test/updater.sh
+        run: bash .github/test/updater.sh && bash .github/test/share.sh
 
       - name: Pack the game
         run: |

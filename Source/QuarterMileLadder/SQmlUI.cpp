@@ -7,6 +7,7 @@
 #include <algorithm>
 
 #include "Brushes/SlateRoundedBoxBrush.h"
+#include "HAL/PlatformMisc.h"
 #include "Rendering/DrawElements.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Input/SButton.h"
@@ -2001,7 +2002,11 @@ void SQmlUI::Settings()
 	Options(Upscalers, 236.f, 60.f);
 	if (!bInstalled)
 	{
+#if WITH_EDITOR
 		Note(TEXT("DLSS plugin not found. Put NVIDIA's DLSS and StreamlineNGXCommon folders in the project's Saved\\Plugins folder and restart Unreal. This button then lights up."));
+#else
+		Note(TEXT("This version of the game came without NVIDIA DLSS."));
+#endif
 	}
 	else if (!bWorks)
 	{
@@ -2023,6 +2028,9 @@ void SQmlUI::Settings()
 
 void SQmlUI::GameSettings()
 {
+#if !WITH_EDITOR
+	Row(TEXT("Quit"), TEXT("Your career is already saved. Alt+Enter switches between full screen and a window."), Choose(TEXT("Quit game"), true, []() { FPlatformMisc::RequestExit(false); }));
+#endif
 	Row(TEXT("On-screen controls"), TEXT("Pedals, shifter, nitrous button and steering wheel. Turn them off if you use the keyboard, or move them where you like."), { K().S.buttons ? TEXT("On") : TEXT("Off"), K().S.buttons, true, [this]() { K().S.buttons = !K().S.buttons; Changed(false); } }, Ink, -1, { TEXT("Move"), false, K().S.buttons, [this]() { bArrange = true; } });
 	Row(TEXT("Visible car damage"), TEXT("Crashes bend panels, break lights and tear off doors, hoods and wheels. It all stays that way until you repair the car."), { K().S.dents ? TEXT("On") : TEXT("Off"), K().S.dents, true, [this]() { K().S.dents = !K().S.dents; Changed(true); } });
 	Row(TEXT("Burnouts"), TEXT("Heat the tires before each drag race for extra grip and XP."), { K().S.burnout ? TEXT("On") : TEXT("Off"), K().S.burnout, true, [this]() { K().S.burnout = !K().S.burnout; Changed(false); } });

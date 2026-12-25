@@ -125,6 +125,13 @@ void QmlUpdate::Check()
 
 void QmlUpdate::Install()
 {
+#if WITH_EDITOR
+	const TCHAR* const Going = TEXT("Updating in the other window. Unreal closes by itself when the download is ready, and opens again after the rebuild.");
+	const TCHAR* const Stuck = TEXT("The updater didn't start. Run Update Game in the project folder instead.");
+#else
+	const TCHAR* const Going = TEXT("Updating in the other window. The game closes by itself when the download is ready, and opens again.");
+	const TCHAR* const Stuck = TEXT("The updater didn't start. You can also download the new version from the game's page.");
+#endif
 	FState& S = Get();
 #if PLATFORM_WINDOWS
 	const FString Script = FPaths::Combine(Folder(), FString(TEXT("Updater/Update.ps1"))).Replace(TEXT("/"), TEXT("\\"));
@@ -136,5 +143,5 @@ void QmlUpdate::Install()
 	S.bStarted = Started.IsValid();
 	FPlatformProcess::CloseProc(Started);
 #endif
-	Tell(S.bStarted ? TEXT("Updating in the other window. Unreal closes by itself when the download is ready, and opens again after the rebuild.") : TEXT("The updater didn't start. Run Update Game in the project folder instead."));
+	Tell(S.bStarted ? Going : Stuck);
 }

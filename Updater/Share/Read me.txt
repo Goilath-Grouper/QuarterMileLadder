@@ -1,0 +1,25 @@
+QUARTER MILE LADDER
+
+START
+   Unzip the whole folder first, somewhere you can change files, such as your Desktop. Then open QuarterMileLadder.exe.
+   Windows may say "Windows protected your PC", because the game isn't signed by a registered publisher.
+   Choose More info, then Run anyway. The first start can also install a small Microsoft or DirectX component.
+
+YOU NEED
+   Windows 10 or 11 (64-bit) and a graphics card that runs DirectX 12. If it runs slowly, use Settings > Graphics > Low.
+   On RTX cards, NVIDIA DLSS is under Settings > Graphics > Upscaler if it came with this version.
+
+UPDATES
+   The game says so in the menu when a new version is out. Press Update and it installs itself.
+
+DRAG RACES
+   Hold Space to heat the tires and let go in the green. Tap it to roll up to the line, then let go.
+   Hold Space in the countdown and keep the needle in the green. Up arrow or left Shift shifts up, Down arrow or left Ctrl shifts down.
+   N is nitrous. Left and right arrows steer. Crossing the center line is a DNF.
+DRIVING
+   Arrows or W A S D. Space or N is nitrous, C changes the camera, E goes into a shop.
+Alt+Enter switches between full screen and a window. Quit is under Settings > Game.
+Every key can be changed under Settings > Keys.
+
+YOUR SAVE
+   Documents\Quarter Mile Ladder\Career.sav. Updates keep it. Copy it to back it up.
