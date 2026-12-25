@@ -57,6 +57,7 @@ private:
 
 	std::vector<QML::MeshPtr> Shown;
 	std::vector<int> Stamps; // the last movement shown of each mesh that bends
+	std::vector<char> Waiting; // out of sight below the ground, but ready
 	bool bMaterials = true;
 	bool bFlip = true;
 	int32 Phase = -1, Recapture = 0;

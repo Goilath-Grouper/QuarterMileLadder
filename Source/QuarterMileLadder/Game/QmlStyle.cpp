@@ -6,9 +6,9 @@
 namespace QML {
 const std::vector<BrandDef> Brands = {
 	{"original", "Novaro", "Modern sports cars with sharp manners.", "#22e5ff"},
-	{"chevy", "Ridgewell", "Small-block classics and long-bed workhorses.", "#ffb020"},
-	{"ford", "Harlan", "Ponies, pickups and a big-block temper.", "#4d8dff"},
-	{"dodge", "Brannock", "Loud, wide and not sorry about it.", "#ff5468"},
+	{"ridgewell", "Ridgewell", "Weekend cruisers and long-bed trucks.", "#ffb020"},
+	{"harlan", "Harlan", "Ponies, pickups and a big-block temper.", "#4d8dff"},
+	{"brackmoor", "Brackmoor", "Loud, wide and not sorry about it.", "#ff5468"},
 	{"bikes", "Bikes and Quads", "Three motorcycles and two four wheelers.", "#3dff9a"}};
 const char* const KitTitles[KitSlots] = {"Front bumper", "Rear bumper", "Hood", "Side skirts", "Fenders", "Blower"};
 const std::vector<KitDef> Kits[KitSlots] = {

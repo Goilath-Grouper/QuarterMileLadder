@@ -19,7 +19,7 @@ struct Tone {
 };
 void Voice(const CarState& c, Tone& t);                           // works the engine sound out from the car
 
-enum class Song { None, Garage, Home, Novaro, Ridgewell, Harlan, Brannock, Used, Alley, Town, Race, Office, Cartel, Heist, Count };
+enum class Song { None, Garage, Home, Novaro, Ridgewell, Harlan, Brackmoor, Used, Alley, Town, Race, Office, Cartel, Heist, Count };
 
 class Engine_ {                                                   // one running engine
 public:

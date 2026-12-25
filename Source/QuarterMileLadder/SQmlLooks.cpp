@@ -102,7 +102,9 @@ namespace
 				for (int32 i = 0; i <= 40; i++) { const QML::V3 P = QML::OvalAt(QML::OvalLap * static_cast<float>(i) / 40.f, 0.f); Ring.Add(Spot(P.x, P.y)); }
 				FSlateDrawElement::MakeLines(Out, Layer, Geometry.ToPaintGeometry(), Ring, ESlateDrawEffect::None, Colour(Amber), true, 5.f);
 				Line(Spot(X0, W.cols[3]), Spot(QML::OvalX + QML::OvalR, W.cols[3]), Colour(TEXT("#5a4f8c")), 4.f);
-				Line(Spot(QML::AirRoad, Y0), Spot(QML::AirRoad, QML::AirY0 - 30.f), Colour(TEXT("#5a4f8c")), 4.f);
+				for (const float X : { QML::WestRoad, QML::AirRoad }) { Line(Spot(X, Y0), Spot(X, QML::AirY0 - 30.f), Colour(TEXT("#5a4f8c")), 4.f); }
+				Line(Spot(QML::EastRoad, QML::DragFrom), Spot(QML::EastRoad, QML::AirY0 - 30.f), Colour(TEXT("#5a4f8c")), 4.f);
+				Line(Spot(X1, QML::CrossRoad), Spot(QML::EastRoad, QML::CrossRoad), Colour(TEXT("#5a4f8c")), 4.f);
 				Line(Spot(192.f, -515.f), Spot(192.f, -690.f), Colour(TEXT("#7c7a86")), 200.f * Scale);
 				Line(Spot(QML::AirX0, QML::RunwayY), Spot(QML::AirX1, QML::RunwayY), FLinearColor::White, 12.f);
 				Line(Spot(27.5f, QML::ParkLand.y0), Spot(27.5f, QML::ParkLand.y1), Colour(TEXT("#4fae4a")), 112.f * Scale);
@@ -513,7 +515,7 @@ QML::Song SQmlUI::Tune() const
 	using QML::Song;
 	const FString P = SubPage();
 	if (K().S.life.over || K().S.life.jail) { return Song::None; }
-	if (P == TEXT("New cars")) { return Lot == "chevy" ? Song::Ridgewell : Lot == "ford" ? Song::Harlan : Lot == "dodge" ? Song::Brannock : Song::Novaro; }
+	if (P == TEXT("New cars")) { return Lot == "ridgewell" ? Song::Ridgewell : Lot == "harlan" ? Song::Harlan : Lot == "brackmoor" ? Song::Brackmoor : Song::Novaro; }
 	if (P == TEXT("Used lot")) { return Song::Used; }
 	if (P == TEXT("Black market")) { return Song::Alley; }
 	if (P == TEXT("Legal jobs")) { return Song::Office; }

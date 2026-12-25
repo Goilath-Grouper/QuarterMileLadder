@@ -113,10 +113,10 @@ const std::vector<PlaceDef> Places = {
 	{"hall", "Town Hall", 210, 265, "#e8d9a0", "hall", ""},
 	{"hospital", "St. Piston Hospital", 590, 285, "#ff4d5e", "hospital", ""},
 	{"police", "Police station", 720, 135, "#2f7bff", "police", ""},
-	{"mart", "QuickStop Mart", 210, 170, "#3dff9a", "food", "water sport soda salad"},
+	{"mart", "Moonlight Mart", 210, 170, "#3dff9a", "food", "water sport soda salad"},
 	{"burger", "Burger Barn", 350, 200, "#ff8a1f", "food", "burger soda water"},
 	{"pizza", "Slice City", 480, 250, "#ff5468", "food", "pizza soda water"},
-	{"smoke", "Smokehouse 66", 480, 205, "#c9824a", "food", "bbq chicken water"},
+	{"smoke", "Old Ember Smokehouse", 480, 205, "#c9824a", "food", "bbq chicken water"},
 	{"green", "Green Fork", 190, 75, "#2fbf71", "food", "salad chicken water sport"},
 	{"threads", "Thread Garage", 420, 135, "#4db5ff", "clothes", "top pants shoes"},
 	{"hats", "Lid and Shade Co.", 515, 140, "#8b5cf6", "clothes", "hat"},
@@ -199,7 +199,7 @@ const std::vector<SpotDef> Spots = {
 	{"earllot", "Honest Earl's lot", 3, 4, 1, 2, 0.3, 0.9},
 	{"stadium", "Stadium parking lot", 4, 4, 0, 2, 0.35, 1},
 	{"vinnylot", "Vinny's dealership", 6, 5, 2, 3, 0.45, 1.15},
-	{"luxury", "Grand Prix Motors dealership", 12, 6, 3, 4, 0.55, 1.35}};
+	{"luxury", "Hightower Motors dealership", 12, 6, 3, 4, 0.55, 1.35}};
 const char* const Skins[5] = {"#f6d0b1", "#e2a67e", "#c98e66", "#8d5a3b", "#5b3826"};
 const char* const Sharks[5] = {"Knuckles Nolan", "Big Sal", "Two-Lane Tanya", "Ace Delgado", "Mama Vroom"};
 const char* const Rounds[3] = {"Quarter-final", "Semi-final", "Final"};

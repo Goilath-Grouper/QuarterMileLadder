@@ -16,6 +16,8 @@ void AddOval(Mesh& m, std::vector<Blocker>& blocks, std::vector<Xf>& posts);
 // ---- the airport
 constexpr float AirX0 = 48, AirX1 = 430, AirY0 = -468, AirY1 = -806, RunwayY = -760, RunwayHalf = 19, AirRoad = 192; // AirRoad: the street that carries on to it
 bool AtAirport(float x, float y, float room);
+constexpr float WestRoad = 90, EastRoad = 282, CrossRoad = -382; // two more streets down to the airport: one from town and one from the end of the drag strip, and the street that joins them
+bool OnAirRoad(float x, float y, float room); // on any of the streets between the town and the airport
 bool Paved(float x, float y);                                     // tarmac you can drive on there
 void AddAirport(Mesh& m, std::vector<Blocker>& blocks, std::vector<Xf>& posts);
 MeshPtr MakeAirliner(int livery);

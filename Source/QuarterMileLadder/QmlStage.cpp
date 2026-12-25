@@ -137,6 +137,7 @@ void AQmlStage::Setup(const QML::Director& Director)
 	}
 	Shown.resize(Director.objs.size());
 	Stamps.assign(Director.objs.size(), -1);
+	Waiting.assign(Director.objs.size(), 0);
 
 	for (const QML::LampDef& Def : Director.lamps)
 	{
@@ -369,8 +370,18 @@ void AQmlStage::Sync(const QML::Director& Director)
 			Stamps[i] = Obj.live->stamp;
 			Flex(Component, *Obj.mesh, *Obj.live);
 		}
-		const bool bFresh = Obj.on && !Component->IsVisible();
-		Component->SetVisibility(Obj.on);
+		// Hiding and showing a mesh makes Unreal build it again on the graphics card, which is slow for things that come
+		// and go many times a second. Those stay visible and wait far below the ground instead.
+		const bool bWaits = !Obj.on && Obj.keep && Obj.mesh;
+		const bool bFresh = Obj.on && (!Component->IsVisible() || Waiting[i]);
+		Component->SetVisibility(Obj.on || bWaits);
+		if (bWaits && !Waiting[i])
+		{
+			const FTransform Below(FVector(1.0, 0.0, 0.0), FVector(0.0, 1.0, 0.0), FVector(0.0, 0.0, 1.0), FVector(0.0, 0.0, -3000000.0));
+			FMotionVectorSimulation::Get().SetPreviousTransform(Component, Below);
+			Component->SetWorldTransform(Below);
+		}
+		Waiting[i] = bWaits;
 		if (Obj.on)
 		{
 			FTransform Where(Dir(Obj.at.x), Dir(Obj.at.y), Dir(Obj.at.z), Place(Obj.at.p));

@@ -22,6 +22,13 @@ SHARING THE GAME WITH OTHERS
       Share Game can open that page for you. Players' copies then offer the new version by themselves.
    The page is set in Updater\Share\repo.txt. It has to be public. The page with the source code does not.
 
+NEW IN VERSION 1.3.0
+   Cars, engines, parts, sponsors and shop signs that echoed real makes or products have invented names now. Your career
+   keeps everything you own: only the names change. The Cloudcutter lost its long nose and tall wing.
+   The town draws much less at once, so it should run faster.
+   Three roads lead to the airport: two from town and one from the end of the drag strip, with a street joining them.
+   Share Game checks that both files really are on the release page.
+
 NEW IN VERSION 1.2.0
    Share Game makes a version that other people can play without Unreal.
 
@@ -33,8 +40,8 @@ NEW IN VERSION 1.1.0
    A poor shift does not count toward a promotion.
    Engine room (Garage > Parts and swaps > Engines): the engine you take out keeps its upgrades, materials and tuning, and waits
    on a stand. Fit it to any car, or sell it. The car it came from needs its engine upgrades again.
-   Bikes and quads (Dealer > New cars > Bikes and Quads): the Rascal 450 MX, the Shrike Veloce 1000, the Drover V-Twin 1900,
-   and two four wheelers, the Stinger 250 Two-Stroke and the Mudlark 700 Four-Stroke.
+   Bikes and quads (Dealer > New cars > Bikes and Quads): the Grasshopper 450, the Shrike 1000, the Drover V-Twin 1900,
+   and two four wheelers, the Hornwasp 250 Two-Stroke and the Mudlark 700 Four-Stroke.
    The island: a banked speedway, a large airport on the south side and Central Park, all open to drive around.
    Dancers in swimwear along the drag strips.
    Plugins can now live in Saved\Plugins.
@@ -127,7 +134,7 @@ THE DRAG STRIP ANNOUNCER
    Settings, Sound, Track announcer sets how loud he is; 0 turns off the voice and the captions.
 
 THE MAHOGANY CAR
-   Mahogany Regent '62: every panel, wheel and fitting is wood. Buy it from the Original dealer lot
+   Mahogany Duchess '62: every panel, wheel and fitting is wood. Buy it from the Original dealer lot
    (level 6, after the first boss). Paint choices do not change it; your vinyls keep their colours.
 
 CREDITS

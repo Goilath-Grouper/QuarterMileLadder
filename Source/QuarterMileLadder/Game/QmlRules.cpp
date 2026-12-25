@@ -60,7 +60,7 @@ EngineKind KindOf(const CarState& s) {
 	const std::string name = EngineName(s); const auto Has_ = [&](const char* w) { return name.find(w) != std::string::npos; }; EngineKind k;
 	k.flat = Has_("Boxer") || Has_("flat-12"); k.vee = !k.flat && !Has_("Single") && !Has_("I3") && !Has_("I4") && !Has_("I6") && !Has_("Slant");
 	k.cyl = Has_("Single") ? 1 : Has_("V-Twin") ? 2 : Has_("V12") || Has_("flat-12") ? 12 : Has_("V10") ? 10 : Has_("V6") || Has_("I6") || Has_("Slant") ? 6 : Has_("I4") || Has_("Boxer") ? 4 : Has_("I3") ? 3 : 8; const bool boost = s.up[static_cast<size_t>(PartIndex("turbo"))] > 0;
-	k.twostroke = Has_("Two-stroke"); k.diesel = Has_("diesel"); k.plane = Has_("lat-plane") || Has_("LT6"); k.blown = Has_("upercharged") || Has_("SC ") || Has_("Blown") || Has_("LT4 V8") || (boost && s.super); k.turbo = !k.blown && (Has_("TT") || Has_("Turbo") || Has_("turbo") || k.diesel || boost); return k;
+	k.twostroke = Has_("Two-stroke"); k.diesel = Has_("diesel"); k.plane = Has_("lat-plane"); k.blown = Has_("upercharged") || Has_("SC ") || Has_("Blown") || (boost && s.super); k.turbo = !k.blown && (Has_("TT") || Has_("Turbo") || Has_("turbo") || k.diesel || boost); return k;
 }
 Spec Build(const CarState& car, bool stock) {
 	std::map<std::string, double> up;
@@ -507,7 +507,7 @@ bool SaveState::Read(const std::string& text, SaveState& out) {
 		if (kinds[i] == "[love]") { Love l; LoveFields(parts[i], l); if (Find(Girls, l.who) && l.mood == l.mood) p.loves.push_back(l); continue; }
 		if (kinds[i] == "[kid]") { Kid k; KidFields(parts[i], k); if (Find(Girls, k.of)) p.kids.push_back(k); continue; }
 		if (kinds[i] == "[job]") { JobLog j; JobFields(parts[i], j); if (Find(Jobs, j.id)) p.jobs.push_back(j); continue; }
-		CarState c; CarFields(parts[i], c); if (c.id < 0 || c.id >= static_cast<int>(Cars.size())) continue;
+		CarState c; CarFields(parts[i], c); if (c.id < 0 || c.id >= static_cast<int>(Cars.size())) continue; c.eng = NowCalled(c.eng); for (std::string& e : c.engines) e = NowCalled(e);
 		c.up.resize(Parts.size(), 0); for (int& u : c.up) u = std::min(MaxStage, std::max(0, u)); c.mat.resize(Mats.size(), 0); for (size_t k = 0; k < Mats.size(); k++) c.mat[k] = Fit(c.mat[k], Mats[k].size());
 		const std::vector<int> def = StockTune(); while (c.tune.size() < def.size()) c.tune.push_back(def[c.tune.size()]); for (size_t k = 0; k < def.size(); k++) c.tune[k] = Fit(c.tune[k], Tunes[k].opts.size());
 		c.rad = Fit(c.rad, Radiators.size()); c.fan = Fit(c.fan, Fans.size()); c.fuel = Fit(c.fuel, Fuels.size()); c.rev = Fit(c.rev, Revs.size()); c.shift = Fit(c.shift, Shifts.size()); c.gears = std::min(7, std::max(4, c.gears)); if (!Hex(c.paint)) c.paint = "#e8383d"; if (!Hex(c.rim)) c.rim = "#cfd3dc";

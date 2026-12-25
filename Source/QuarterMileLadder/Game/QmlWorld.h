@@ -16,7 +16,7 @@ constexpr float StreetHalf = 6.5f, Pavement = 4;
 struct World {
 	std::vector<float> rows, cols;                                // where the streets run: rows along y at this x, columns along x at this y
 	std::vector<Rect> solid; std::vector<Stop> stops; std::vector<Xf> posts;
-	static constexpr int Tiles = 6, Pieces = Tiles * Tiles + 3; std::vector<MeshPtr> tiles; // the town, cut into Tiles x Tiles squares; then the speedway, the airport and the park
+	static constexpr int Tiles = 6, Pieces = Tiles * Tiles + 3; static constexpr float LittleSize = 1.05f; std::vector<MeshPtr> tiles, details; std::vector<Rect> detailAt; // the town, cut into Tiles x Tiles squares; then the speedway, the airport and the park
 	World();
 	const Stop* At(const std::string& id) const { for (const Stop& s : stops) if (s.id == id) return &s; return nullptr; }
 	std::vector<Loop> loops;                                      // where the streets end: a turning circle round a palm

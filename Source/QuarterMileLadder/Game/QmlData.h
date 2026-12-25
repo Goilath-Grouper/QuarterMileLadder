@@ -20,7 +20,7 @@ struct RevDef { int rpm; double pow, win; };
 struct ShiftDef { std::string n; double time, pow; };
 
 extern const std::vector<CarDef> Cars;
-extern const std::vector<EngineDef> Engines;
+extern const std::vector<EngineDef> Engines; std::string NowCalled(const std::string& id); // engine ids changed in 1.3.0
 extern const std::vector<NamePair> Groups;
 extern const std::vector<PartDef> Parts;
 extern const std::vector<std::string> MatKeys, Paints, Rims;

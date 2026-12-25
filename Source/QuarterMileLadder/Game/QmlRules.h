@@ -80,12 +80,12 @@ constexpr int SeriesWins = 3;                                     // a boss fall
 // part: the upgrade they fit for free and hold you to (-1: none); sticker: their name goes on the car
 struct SponsorDef { const char *name, *sticker, *hex; int fame; double pay; int races; const char* part; };
 inline constexpr SponsorDef Sponsors[7] = {
-	{"Smokehouse 66", "", "#c9824a", 8, 1.10, 4, ""}, {"QuickStop Mart", "QUICKSTOP", "#3dff9a", 18, 1.20, 5, ""}, {"Dolley", "DOLLEY", "#22e5ff", 30, 1.25, 5, "fuel"}, {"Gripmaster Tires", "GRIPMASTER", "#ffd21f", 42, 1.30, 5, "tires"},
-	{"Walt's Speed Shop", "WALT'S", "#ff8a1f", 55, 1.40, 6, "exhaust"}, {"Riptide Energy", "RIPTIDE", "#ff2bd6", 70, 1.60, 7, "turbo"}, {"Vinny's Auto Palace", "VINNY'S", "#ff5468", 85, 1.80, 8, ""}};
+	{"Old Ember Smokehouse", "", "#c9824a", 8, 1.10, 4, ""}, {"Moonlight Mart", "MOONLIGHT", "#3dff9a", 18, 1.20, 5, ""}, {"Galewind", "GALEWIND", "#22e5ff", 30, 1.25, 5, "fuel"}, {"Stickshoe Tires", "STICKSHOE", "#ffd21f", 42, 1.30, 5, "tires"},
+	{"Walt's Speed Shop", "WALT'S", "#ff8a1f", 55, 1.40, 6, "exhaust"}, {"Voltberry Energy", "VOLTBERRY", "#ff2bd6", 70, 1.60, 7, "turbo"}, {"Vinny's Auto Palace", "VINNY'S", "#ff5468", 85, 1.80, 8, ""}};
 constexpr int TearUpFame = 15;
 struct Venue { const char* name; const char* note; double grip, purse; };
 constexpr int ShowVenue = 4;                                       // the sponsors' own strip, for their events only
-inline constexpr Venue Venues[5] = {{"City Strip", "Grandstands, lights and the best grip.", 1, 1}, {"Harbor Docks", "Sea air between the containers. A touch less grip, 10% bigger stakes.", .97, 1.1}, {"Desert Airfield", "An old runway with dust on it. Less grip, 15% bigger stakes.", .94, 1.15}, {"Mountain Pass", "Cold road under the pines. Least grip, 20% bigger stakes.", .92, 1.2}, {"Aurum Raceway", "The sponsors' own strip: glued, floodlit and spotless.", 1.04, 1}};
+inline constexpr Venue Venues[5] = {{"City Strip", "Grandstands, lights and the best grip.", 1, 1}, {"Harbor Docks", "Sea air between the containers. A touch less grip, 10% bigger stakes.", .97, 1.1}, {"Desert Airfield", "An old runway with dust on it. Less grip, 15% bigger stakes.", .94, 1.15}, {"Mountain Pass", "Cold road under the pines. Least grip, 20% bigger stakes.", .92, 1.2}, {"Gildenhand Raceway", "The sponsors' own strip: glued, floodlit and spotless.", 1.04, 1}};
 // Sponsor races: beat the clock on the sponsors' own tracks. place: the distance for a drag race, otherwise which circuit. Times in seconds for gold, silver and bronze
 struct ShowDef { const char *n, *brand, *hex, *note, *rival; bool drag; int place; double time[3]; int fee, purse; };
 extern const std::vector<ShowDef> Shows;

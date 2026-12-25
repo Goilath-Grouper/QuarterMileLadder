@@ -17,20 +17,20 @@ const std::vector<CircuitDef> Circuits = {
 	{"Midnight Cull", 10, .99, .45, {{300, 300}, {2100, 300}, {2100, 1350}, {1400, 1350}, {1400, 750}, {900, 750}, {900, 1350}, {300, 1350}}, "#22e5ff", Meet::Elimination, 3, 2.6},
 	{"Scrapyard Brawl", 5, .8, .25, {{400, 350}, {1700, 350}, {1700, 1150}, {400, 1150}}, "#ff5468", Meet::Takedown, 99, 1.2},
 	{"Demolition Row", 12, .92, .45, {{300, 300}, {1900, 300}, {1900, 700}, {1300, 700}, {1300, 1150}, {300, 1150}}, "#ff2bd6", Meet::Takedown, 99, 3},
-	{"Halcyon Bay", 1, 1, 0, {{300, 300}, {900, 220}, {1500, 320}, {2150, 260}, {2250, 700}, {1850, 900}, {1450, 720}, {1050, 850}, {1200, 1250}, {800, 1420}, {330, 1250}, {250, 750}}, "#35d6ff", Meet::Show, 3, 2},
-	{"Solstice Ring", 1, 1, 0, {{420, 280}, {1300, 230}, {2050, 280}, {2280, 750}, {2050, 1260}, {1500, 1320}, {1250, 1080}, {950, 1320}, {420, 1270}, {210, 750}}, "#ffcf40", Meet::Show, 4, 2},
-	{"Monarch Hills", 1, 1, 0, {{260, 300}, {760, 230}, {950, 580}, {1300, 640}, {1420, 260}, {1900, 220}, {2260, 480}, {2050, 900}, {1600, 950}, {1700, 1350}, {1180, 1430}, {1000, 1050}, {620, 960}, {560, 1350}, {230, 1200}}, "#c44dff", Meet::Show, 3, 2}};
+	{"Aerlune Bay", 1, 1, 0, {{300, 300}, {900, 220}, {1500, 320}, {2150, 260}, {2250, 700}, {1850, 900}, {1450, 720}, {1050, 850}, {1200, 1250}, {800, 1420}, {330, 1250}, {250, 750}}, "#35d6ff", Meet::Show, 3, 2},
+	{"Dawnlark Ring", 1, 1, 0, {{420, 280}, {1300, 230}, {2050, 280}, {2280, 750}, {2050, 1260}, {1500, 1320}, {1250, 1080}, {950, 1320}, {420, 1270}, {210, 750}}, "#ffcf40", Meet::Show, 4, 2},
+	{"Velvetgate Hills", 1, 1, 0, {{260, 300}, {760, 230}, {950, 580}, {1300, 640}, {1420, 260}, {1900, 220}, {2260, 480}, {2050, 900}, {1600, 950}, {1700, 1350}, {1180, 1430}, {1000, 1050}, {620, 960}, {560, 1350}, {230, 1200}}, "#c44dff", Meet::Show, 3, 2}};
 const char* const ShowNames[3] = {"Valentina Cross", "Sterling Ashdown III", "Mika Starling"};
 // The sponsors' calendar: strip and circuit by turns, each one opened by a medal in the last
 const std::vector<ShowDef> Shows = {
-	{"Aurum Sprint", "AURUM WATCHES", "#ffcf40", "Quarter mile on the sponsors' own strip.", "Valentina Cross", true, 0, {9.2, 9.9, 10.7}, 25000, 160000},
-	{"Halcyon Bay Time Attack", "HALCYON AIR", "#35d6ff", "Three laps beside the private marina.", "", false, 10, {41, 44, 48}, 30000, 200000},
-	{"Meridian Half Mile", "MERIDIAN BANK", "#3dff9a", "Half a mile between the VIP towers.", "Sterling Ashdown III", true, 1, {13.6, 14.6, 15.8}, 40000, 260000},
-	{"Solstice Speed Ring", "SOLSTICE MOTORS", "#ff8a1f", "Four laps of fast, open corners.", "", false, 11, {48, 51.5, 56}, 50000, 320000},
-	{"Zephyr Mile", "ZEPHYR YACHTS", "#58a6ff", "One mile, flat out, with the world watching.", "Mika Starling", true, 2, {21.5, 23, 25}, 65000, 420000},
-	{"Monarch Hills Grand Prix", "MONARCH HOTELS", "#c44dff", "Three laps of the hardest track they own.", "", false, 12, {46.5, 50, 54}, 80000, 520000},
-	{"Aurum Invitational", "AURUM WATCHES", "#ffcf40", "The quarter mile again, by invitation, against tougher times.", "Valentina Cross", true, 0, {8.1, 8.6, 9.2}, 100000, 700000},
-	{"The Crown Lap", "HALCYON AIR", "#ff2bd6", "Halcyon Bay once more. Only the best leave with a medal.", "", false, 10, {36.5, 38.5, 41}, 150000, 1000000}};
+	{"Gildenhand Sprint", "GILDENHAND WATCHES", "#ffcf40", "Quarter mile on the sponsors' own strip.", "Valentina Cross", true, 0, {9.2, 9.9, 10.7}, 25000, 160000},
+	{"Aerlune Bay Time Attack", "AERLUNE AIR", "#35d6ff", "Three laps beside the private marina.", "", false, 10, {41, 44, 48}, 30000, 200000},
+	{"Bramblegate Half Mile", "BRAMBLEGATE BANK", "#3dff9a", "Half a mile between the VIP towers.", "Sterling Ashdown III", true, 1, {13.6, 14.6, 15.8}, 40000, 260000},
+	{"Dawnlark Speed Ring", "DAWNLARK MOTORS", "#ff8a1f", "Four laps of fast, open corners.", "", false, 11, {48, 51.5, 56}, 50000, 320000},
+	{"Saltwren Mile", "SALTWREN YACHTS", "#58a6ff", "One mile, flat out, with the world watching.", "Mika Starling", true, 2, {21.5, 23, 25}, 65000, 420000},
+	{"Velvetgate Hills Cup", "VELVETGATE HOTELS", "#c44dff", "Three laps of the hardest track they own.", "", false, 12, {46.5, 50, 54}, 80000, 520000},
+	{"Gildenhand Invitational", "GILDENHAND WATCHES", "#ffcf40", "The quarter mile again, by invitation, against tougher times.", "Valentina Cross", true, 0, {8.1, 8.6, 9.2}, 100000, 700000},
+	{"The Crown Lap", "AERLUNE AIR", "#ff2bd6", "Aerlune Bay once more. Only the best leave with a medal.", "", false, 10, {36.5, 38.5, 41}, 150000, 1000000}};
 const char* const StreetNames[3] = {"Switchblade Sal", "Neon Kate", "Mad Manny"};
 const char* const StreetPaints[3] = {"#3dff9a", "#ff2bd6", "#ffd21f"};
 

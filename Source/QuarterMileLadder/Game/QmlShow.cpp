@@ -11,7 +11,7 @@ namespace QML {
 namespace {
 constexpr float M = static_cast<float>(Unit2M), Half = static_cast<float>(RoadHalf) * M;
 struct Brand { const char *name, *line, *hex; };
-constexpr Brand Rich[6] = {{"AURUM WATCHES", "TIME IS YOURS", "#ffcf40"}, {"HALCYON AIR", "FLY ABOVE IT ALL", "#35d6ff"}, {"MERIDIAN BANK", "PRIVATE. ALWAYS.", "#3dff9a"}, {"SOLSTICE MOTORS", "BORN AT DAWN", "#ff8a1f"}, {"ZEPHYR YACHTS", "OWN THE HORIZON", "#58a6ff"}, {"MONARCH HOTELS", "SLEEP LIKE ROYALTY", "#c44dff"}};
+constexpr Brand Rich[6] = {{"GILDENHAND WATCHES", "TIME IS YOURS", "#ffcf40"}, {"AERLUNE AIR", "FLY ABOVE IT ALL", "#35d6ff"}, {"BRAMBLEGATE BANK", "PRIVATE. ALWAYS.", "#3dff9a"}, {"DAWNLARK MOTORS", "BORN AT DAWN", "#ff8a1f"}, {"SALTWREN YACHTS", "OWN THE HORIZON", "#58a6ff"}, {"VELVETGATE HOTELS", "SLEEP LIKE ROYALTY", "#c44dff"}};
 void Sign_(Mesh& m, const Brand& b, bool slogan, const V3& at, const V3& out, float wide, float tall, float glow = 4) { // lettering on something that faces "out"
 	const std::string s = slogan ? b.line : b.name; Xf f; f.x = out; f.z = V3(0, 0, 1); f.y = Cross(f.z, f.x); f.p = at; Letters(m, Make(Glow, b.hex, glow), s, f, std::min(tall, wide / (static_cast<float>(s.size()) * .86f)));
 }
