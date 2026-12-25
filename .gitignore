@@ -1,0 +1,12 @@
+Binaries/
+Intermediate/
+DerivedDataCache/
+Saved/*
+!Saved/Plugins/
+Saved/Plugins/*
+!Saved/Plugins/*.txt
+/Plugins/
+Content/QML/
+.vs/
+*.sln
+*.slnx

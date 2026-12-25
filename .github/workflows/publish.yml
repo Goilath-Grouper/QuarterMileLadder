@@ -1,0 +1,61 @@
+name: Publish update
+
+# Runs only when someone clicks "Run workflow" on the Actions tab.
+on:
+  workflow_dispatch:
+    inputs:
+      test_only:
+        description: Test only (check it, but don't publish)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # to post the release
+
+concurrency: publish
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that this version is new
+        if: ${{ !inputs.test_only }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          new=$(tr -d '[:space:]' < Version.txt)
+          [[ $new =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Version.txt should hold a number like 1.2.0."; exit 1; }
+          if old=$(gh release view --json tagName -q .tagName 2>/dev/null); then old=${old#v}; else old=0.0.0; fi
+          echo "Posted now: $old. In the code: $new."
+          if [ "$new" = "$old" ] || [ "$(printf '%s\n%s\n' "$old" "$new" | sort -V | tail -1)" != "$new" ]; then
+            echo "::error::Version $new is already posted, so there is nothing to publish."
+            exit 1
+          fi
+
+      - name: Check the game code (the parts that don't need Unreal)
+        run: printf '%s\n' Source/QuarterMileLadder/Game/*.cpp | xargs -P 4 -I{} g++ -std=c++20 -fsyntax-only {}
+
+      - name: Test the updater
+        run: bash .github/test/updater.sh
+
+      - name: Pack the game
+        run: |
+          git archive --format=zip --prefix=QuarterMileLadder/ -o QuarterMileLadder.zip HEAD
+          python3 - <<'EOF'
+          import hashlib, json, os
+          z = open('QuarterMileLadder.zip', 'rb').read()
+          json.dump({'version': open('Version.txt').read().strip(), 'file': 'QuarterMileLadder.zip', 'size': len(z), 'sha256': hashlib.sha256(z).hexdigest(), 'notes': open('NOTES.txt').read().strip()}, open('latest.json', 'w'))
+          EOF
+          cat latest.json; unzip -l QuarterMileLadder.zip | tail -1
+
+      - name: Publish
+        if: ${{ !inputs.test_only }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(tr -d '[:space:]' < Version.txt)
+          gh release create "v$v" QuarterMileLadder.zip latest.json --target "$GITHUB_SHA" --latest --title "Quarter Mile Ladder $v" --notes-file NOTES.txt
+          echo "Version $v is posted. The game offers it the next time it starts." >> "$GITHUB_STEP_SUMMARY"

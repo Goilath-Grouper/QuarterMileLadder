@@ -1,0 +1,8 @@
+Put NVIDIA's plugin folders here, for example:
+
+   Saved\Plugins\DLSS
+   Saved\Plugins\StreamlineNGXCommon
+
+They must be made for the Unreal version you use (5.8). Restart Unreal afterwards.
+Keep only one copy: take them out of the project's own Plugins folder.
+Game updates never touch this folder.

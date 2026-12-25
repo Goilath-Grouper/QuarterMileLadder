@@ -1,0 +1,14 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.8",
+	"Category": "Games",
+	"Description": "Quarter Mile Ladder",
+	"Modules": [ { "Name": "QuarterMileLadder", "Type": "Runtime", "LoadingPhase": "Default" } ],
+	"AdditionalPluginDirectories": [ "Saved/Plugins" ],
+	"Plugins": [
+		{ "Name": "ProceduralMeshComponent", "Enabled": true },
+		{ "Name": "DLSS", "Enabled": true, "Optional": true, "SupportedTargetPlatforms": [ "Win64" ] },
+		{ "Name": "StreamlineNGXCommon", "Enabled": true, "Optional": true, "SupportedTargetPlatforms": [ "Win64" ] },
+		{ "Name": "PythonScriptPlugin", "Enabled": true, "TargetAllowList": [ "Editor" ] }
+	]
+}
