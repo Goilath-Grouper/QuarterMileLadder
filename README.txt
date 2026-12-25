@@ -14,6 +14,11 @@ UPDATING BY HAND (only from a version without the Updates setting)
    4. Copy everything from this zip into your project folder and let it merge and replace files.
    5. Double-click QuarterMileLadder.uproject and choose Yes when it asks to rebuild.
 
+PLAYING WITHOUT OPENING UNREAL
+   Double-click Play Game.bat. If the finished game is missing or older than the project, it offers to build it first.
+   It can put a shortcut on your desktop, and it says when a new version is out. Unreal has to stay installed for building.
+   It uses the same career as before.
+
 SHARING THE GAME WITH OTHERS
    1. Open the project, press Play once to check that it works, then close Unreal.
    2. Double-click Share Game.bat. It builds a finished game without the source code: 20 minutes or more the first time.
@@ -21,6 +26,12 @@ SHARING THE GAME WITH OTHERS
    4. Post QuarterMileLadder-Windows.zip and latest.json (both in Saved\Share) as a release on the players' GitHub page.
       Share Game can open that page for you. Players' copies then offer the new version by themselves.
    The page is set in Updater\Share\repo.txt. It has to be public. The page with the source code does not.
+
+NEW IN VERSION 1.4.0
+   Play Game.bat plays the finished game without opening Unreal.
+   New smoke: burnouts, engine smoke, and tire smoke and dust in the open world.
+   Settings > Graphics: Effects (smoke, dust and sparks), Draw distance (open world) and a fourth shadow level, Ultra.
+   Sharper shadows. The old "Effects" setting is now called Light effects.
 
 NEW IN VERSION 1.3.0
    Cars, engines, parts, sponsors and shop signs that echoed real makes or products have invented names now. Your career

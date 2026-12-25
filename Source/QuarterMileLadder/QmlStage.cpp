@@ -10,6 +10,7 @@
 #include "Engine/ExponentialHeightFog.h"
 #include "Engine/World.h"
 #include "KismetProceduralMeshLibrary.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "ProceduralMeshComponent.h"
 #include "Rendering/MotionVectorSimulation.h"
@@ -67,7 +68,7 @@ AQmlStage::AQmlStage()
 
 void AQmlStage::Setup(const QML::Director& Director)
 {
-	const TCHAR* const Names[] = { TEXT("Paint"), TEXT("Matte"), TEXT("Metal"), TEXT("Glass"), TEXT("Glow"), TEXT("Tarmac"), TEXT("Smoke"), TEXT("ClearGlass2"), TEXT("SatinPaint"), TEXT("Matte"), TEXT("CandyPaint2"), TEXT("PearlPaint2"), TEXT("ShiftPaint2"), TEXT("ChromePaint"), TEXT("Skin2"), TEXT("Fabric2"), TEXT("Leather2"), TEXT("Hair2"), TEXT("Eye2"), TEXT("Water"), TEXT("Street"), TEXT("Slabs"), TEXT("Lawn"), TEXT("Sand"), TEXT("Wall"), TEXT("Sky") };
+	const TCHAR* const Names[] = { TEXT("Paint"), TEXT("Matte"), TEXT("Metal"), TEXT("Glass"), TEXT("Glow"), TEXT("Tarmac"), TEXT("Smoke"), TEXT("ClearGlass2"), TEXT("SatinPaint"), TEXT("Matte"), TEXT("CandyPaint2"), TEXT("PearlPaint2"), TEXT("ShiftPaint2"), TEXT("ChromePaint"), TEXT("Skin2"), TEXT("Fabric2"), TEXT("Leather2"), TEXT("Hair2"), TEXT("Eye2"), TEXT("Water"), TEXT("Street"), TEXT("Slabs"), TEXT("Lawn"), TEXT("Sand"), TEXT("Wall"), TEXT("Sky"), TEXT("Billow") };
 	for (const TCHAR* Name : Names)
 	{
 		UMaterialInterface* Material = nullptr;
@@ -83,6 +84,10 @@ void AQmlStage::Setup(const QML::Director& Director)
 		{
 			const FString Older = FString(Name).LeftChop(1); // the one from before the Content folder was updated
 			Material = LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("/Game/QML/M_%s.M_%s"), *Older, *Older));
+		}
+		if (!Material && Materials.Num() == QML::Billow)
+		{
+			bBillows = bMaterials = false; // plain cards would look worse than no smoke at all
 		}
 		if (!Material && (Materials.Num() == QML::Street || Materials.Num() == QML::Dome))
 		{
@@ -188,6 +193,11 @@ void AQmlStage::Apply(const QML::Graphics& Settings, const QML::Director& Direct
 	P.bOverride_LumenReflectionQuality = true;
 	P.LumenReflectionQuality = Quality;
 	P.BloomIntensity = Settings.effects ? .8f : .3f;
+	// without bounced light nothing darkens the gap under a car, so the cheaper kind of shading does it
+	P.bOverride_AmbientOcclusionIntensity = true;
+	P.AmbientOcclusionIntensity = Settings.shadow > 0 ? (bLumen ? .5f : .85f) : 0.f;
+	P.bOverride_AmbientOcclusionRadius = true;
+	P.AmbientOcclusionRadius = 70.f;
 	P.MotionBlurAmount = Settings.effects ? .35f : 0.f;
 	if (Haze)
 	{
@@ -196,10 +206,11 @@ void AQmlStage::Apply(const QML::Graphics& Settings, const QML::Director& Direct
 	bSoft = bLumen;
 	bRays = Settings.effects > 0;
 	Phase = -1; // sets the sun or moon again
-	Moon->SetCastShadows(Settings.shadow == 2);
+	Moon->SetCastShadows(Settings.shadow >= 2);
+	Shade = Settings.shadow;
 	for (int32 i = 0; i < Lamps.Num(); i++)
 	{
-		Lamps[i]->SetCastShadows(Director.lamps[i].shadow && Settings.shadow > 0);
+		Lamps[i]->SetCastShadows((Director.lamps[i].shadow && Settings.shadow > 0) || (Director.lamps[i].fine && Settings.shadow == 3));
 	}
 	MostLamps = Settings.light == 0 ? 10 : Settings.light == 1 ? 18 : 1000;
 }
@@ -229,8 +240,8 @@ void AQmlStage::Daylight(int32 Now)
 	Moon->bEnableLightShaftOcclusion = bRays;
 	Moon->OcclusionMaskDarkness = .55f;
 	Moon->VolumetricScatteringIntensity = Beams[Now];
-	Moon->LightSourceAngle = Now == 2 ? 1.6f : .9f; // softer the further a shadow falls
-	Moon->ContactShadowLength = .03f; // small shadows where things touch the ground
+	Moon->LightSourceAngle = Now == 2 ? 1.2f : .6f; // crisp where things stand, softer the further a shadow falls
+	Moon->ContactShadowLength = Shade == 3 ? .06f : Shade == 2 ? .045f : 0.f; // small shadows where things touch the ground
 	Moon->MarkRenderStateDirty();
 	Sky->SetIntensity(Ambient[Now]);
 	if (Haze)
@@ -284,7 +295,7 @@ void AQmlStage::Fill(UProceduralMeshComponent* Component, const QML::Mesh& Mesh)
 		Component->SetMaterial(Section, Materials[Kind]);
 		Section++;
 	}
-	Component->SetCastShadow(Mesh.part[QML::Smoke].t.empty());
+	Component->SetCastShadow(Mesh.part[QML::Smoke].t.empty() && Mesh.part[QML::Billow].t.empty());
 }
 
 // New places for the points of a mesh that bends. Colours, textures and triangles stay as they are.
@@ -372,9 +383,10 @@ void AQmlStage::Sync(const QML::Director& Director)
 		}
 		// Hiding and showing a mesh makes Unreal build it again on the graphics card, which is slow for things that come
 		// and go many times a second. Those stay visible and wait far below the ground instead.
-		const bool bWaits = !Obj.on && Obj.keep && Obj.mesh;
-		const bool bFresh = Obj.on && (!Component->IsVisible() || Waiting[i]);
-		Component->SetVisibility(Obj.on || bWaits);
+		const bool bShow = Obj.on && (bBillows || Obj.cloud[0] < 0.f);
+		const bool bWaits = !bShow && Obj.keep && Obj.mesh;
+		const bool bFresh = bShow && (!Component->IsVisible() || Waiting[i]);
+		Component->SetVisibility(bShow || bWaits);
 		if (bWaits && !Waiting[i])
 		{
 			const FTransform Below(FVector(1.0, 0.0, 0.0), FVector(0.0, 1.0, 0.0), FVector(0.0, 0.0, 1.0), FVector(0.0, 0.0, -3000000.0));
@@ -382,8 +394,21 @@ void AQmlStage::Sync(const QML::Director& Director)
 			Component->SetWorldTransform(Below);
 		}
 		Waiting[i] = bWaits;
-		if (Obj.on)
+		if (bShow)
 		{
+			if (Obj.cloud[0] >= 0.f)
+			{
+				TObjectPtr<UMaterialInstanceDynamic>& Own = Clouds.FindOrAdd(i);
+				if (!Own)
+				{
+					Own = UMaterialInstanceDynamic::Create(Materials[QML::Billow], this);
+					Component->SetMaterial(0, Own);
+				}
+				Own->SetScalarParameterValue(FName(TEXT("Age")), Obj.cloud[0]);
+				Own->SetScalarParameterValue(FName(TEXT("Dense")), Obj.cloud[1]);
+				Own->SetScalarParameterValue(FName(TEXT("Seed")), Obj.cloud[2]);
+				Own->SetVectorParameterValue(FName(TEXT("Tint")), FLinearColor(Obj.cloud[3], Obj.cloud[4], Obj.cloud[5]));
+			}
 			FTransform Where(Dir(Obj.at.x), Dir(Obj.at.y), Dir(Obj.at.z), Place(Obj.at.p));
 			Where.SetScale3D(Where.GetScale3D() * Obj.scale); // springs and links are stretched to fit, so their own scale counts
 			// Sharpening the picture and motion blur both rely on where each thing was a moment ago. Something that has

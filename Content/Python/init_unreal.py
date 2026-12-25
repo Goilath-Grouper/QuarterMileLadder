@@ -469,7 +469,49 @@ def sky(mat):
     LIB.connect_material_property(pick(mat, out, r=1, g=1, b=1), "", PROP.MP_EMISSIVE_COLOR)
 
 
+BILLOW = """
+float2 p = Spot * 2.0 - 1.0;
+float r = length(p);
+float2 q = p * (1.45 - 0.35 * Age) + float2(Seed * 37.0, Seed * 91.0 - Age * 0.8);
+q = q + (float2(f.Soft(q * 1.2 + 5.0, 4096.0), f.Soft(q * 1.2 + 17.0, 4096.0)) - 0.5) * 0.9;
+float low = f.Soft(q * 1.3, 4096.0) * 0.55 + f.Soft(q * 2.7 + 11.7, 4096.0) * 0.27;
+float lit = f.Soft((q + float2(0.05, 0.2)) * 1.3, 4096.0) * 0.55 + f.Soft((q + float2(0.05, 0.2)) * 2.7 + 11.7, 4096.0) * 0.27;
+float n = low + f.Soft(q * 5.5 + 3.1, 4096.0) * 0.12 + f.Soft(q * 11.3 + 7.9, 4096.0) * 0.06;
+float body = (1.0 - smoothstep(0.1, 0.95, r + (0.5 - n) * 0.8)) * (1.0 - smoothstep(0.78, 1.0, r));
+float worn = saturate((n - Age * 0.62 + 0.12) * 3.2);
+float thick = body * worn * smoothstep(0.0, 0.07, Age) * pow(max(1.0 - Age, 0.0), 0.9);
+float shade = lerp(0.52, 1.08, saturate(0.5 + (low - lit) * 2.4 + 0.16 * p.y));
+return float4(Tint * shade, saturate(thick * Dense) * saturate(Depth * 0.006 - 0.25));
+"""
+
+
+def billow(mat):
+    """A card that always faces you, drawn as a rolling puff of smoke or dust that thins out as it ages."""
+    mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    mat.set_editor_property("two_sided", True)
+    pins = {}
+    for name, value in (("Age", 0.5), ("Dense", 0.6), ("Seed", 0.3)):
+        pins[name] = (node(mat, "ScalarParameter", parameter_name=name, default_value=value), "")
+    tint = node(mat, "VectorParameter", parameter_name="Tint", default_value=unreal.LinearColor(0.6, 0.62, 0.66, 1.0))
+    out = code(mat, BILLOW, FOUR, Spot=(node(mat, "TextureCoordinate"), ""), Depth=(node(mat, "PixelDepth"), ""), Tint=(tint, ""), **pins)
+    LIB.connect_material_property(pick(mat, out, r=1, g=1, b=1), "", PROP.MP_BASE_COLOR)
+    number(mat, PROP.MP_ROUGHNESS, 1.0)
+    number(mat, PROP.MP_SPECULAR, 0.0)
+    seen = pick(mat, out, a=1)
+    try:
+        # no hard line where the smoke meets the road or a car
+        meet = node(mat, "DepthFade", opacity_default=1.0, fade_distance_default=45.0)
+        soft = node(mat, "Multiply")
+        link(seen, "", soft, "A")
+        link(meet, "", soft, "B")
+        seen = soft
+    except Exception as error:
+        unreal.log_warning("Quarter Mile Ladder: smoke without soft edges: " + str(error))
+    LIB.connect_material_property(seen, "", PROP.MP_OPACITY)
+
+
 MATERIALS = {
+    "M_Billow": billow,
     "M_Water": water,
     "M_Street": ground(STREET),
     "M_Slabs": ground(SLABS),
@@ -526,4 +568,7 @@ def first_tick(_seconds):
 
 
 # wait for the editor to finish starting before making assets
-handle = unreal.register_slate_post_tick_callback(first_tick)
+try:
+    handle = unreal.register_slate_post_tick_callback(first_tick)
+except Exception:
+    handle = None  # Unreal is running without its window, and whoever started it calls build() itself

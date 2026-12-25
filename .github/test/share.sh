@@ -3,7 +3,7 @@
 set -e
 PW=${PW:-pwsh}; HERE=$(cd "$(dirname "$0")/../.." && pwd); T=$(mktemp -d); cd "$T"; fail=0
 ok() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fail=1; fi; }
-mkdir -p proj/Content/QML; cp -r "$HERE/Updater" "$HERE/NOTES.txt" "$HERE/Credits.txt" "$HERE/QuarterMileLadder.uproject" proj/; echo 1.0.0 > proj/Version.txt
+mkdir -p proj/Content/QML proj/Content/Python; cp "$HERE/Content/Python/init_unreal.py" proj/Content/Python/; cp -r "$HERE/Updater" "$HERE/NOTES.txt" "$HERE/Credits.txt" "$HERE/QuarterMileLadder.uproject" proj/; echo 1.0.0 > proj/Version.txt
 cat > uat <<'F'
 #!/bin/bash
 for a in "$@"; do case $a in -archivedirectory=*) o=${a#*=};; esac; done; mkdir -p "$o/Windows/QuarterMileLadder/"{Binaries/Win64,Content/Paks,Source} "$o/Windows/Engine/Binaries"
@@ -11,8 +11,8 @@ echo exe > "$o/Windows/QuarterMileLadder.exe"; echo ship$RANDOM > "$o/Windows/Qu
 F
 printf '#!/bin/bash\necho "LogCook: Error: no luck"\nexit 25\n' > badtool; chmod +x uat badtool
 share() { "$PW" -NoProfile -File proj/Updater/Share.ps1 -NoAsk -Tool "$T/$1" > out.txt 2>&1 && code=0 || code=$?; }
-share uat; ok "asks for the materials first" '[ $code = 1 ] && grep -q "materials haven" out.txt'
-for i in $(seq 12); do echo m > proj/Content/QML/M_$i.uasset; done
+share uat; ok "asks for the materials first" '[ $code = 1 ] && grep -q "materials haven.t" out.txt'
+for i in $(grep -oE '^    "M_[A-Za-z0-9]+":' "$HERE/Content/Python/init_unreal.py" | grep -oE "M_[A-Za-z0-9]+"); do echo m > proj/Content/QML/$i.uasset; done
 share badtool; ok "failed build is explained" '[ $code = 1 ] && grep -q "no luck" out.txt'
 S=proj/Saved/Share; share uat; ok "build packed" '[ $code = 0 ] && [ -s $S/QuarterMileLadder-Windows.zip ]'
 unzip -Z1 $S/QuarterMileLadder-Windows.zip > list; ok "game, updater and notes inside" 'grep -qx "Quarter Mile Ladder/QuarterMileLadder.exe" list && grep -qx "Quarter Mile Ladder/QuarterMileLadder/Updater/Update.ps1" list && grep -qx "Quarter Mile Ladder/QuarterMileLadder/Version.txt" list && grep -qx "Quarter Mile Ladder/Read me.txt" list'
@@ -26,4 +26,8 @@ cp site/releases/download/v1.1.0/*.zip keep.zip; echo x >> site/releases/downloa
 cp keep.zip site/releases/download/v1.1.0/QuarterMileLadder-Windows.zip; play; ok "player's copy updated" '[ $code = 0 ] && grep -q 1.1.0 "$P/QuarterMileLadder/Version.txt" && cmp -s "$P/QuarterMileLadder/Binaries/Win64/QuarterMileLadder-Win64-Shipping.exe" "$S/Build/Quarter Mile Ladder/QuarterMileLadder/Binaries/Win64/QuarterMileLadder-Win64-Shipping.exe"'
 ok "their own files stay, leftovers go" '[ -e "$P/QuarterMileLadder/Saved/shot.png" ] && [ -e "$P/my notes.txt" ] && [ ! -e "$P/_update" ]'
 play; ok "nothing to do the second time" '[ $code = 0 ] && grep -q "already have the newest" out.txt'
+playgame() { "$PW" -NoProfile -File proj/Updater/Play.ps1 -NoAsk -Tool "$T/$1" -Repo http://127.0.0.1:8978/none > out.txt 2>&1 && code=0 || code=$?; }
+rm -f $S/*.zip; playgame uat; ok "play starts what is built" '[ $code = 0 ] && grep -q "Starting version 1.1.0" out.txt && ! grep -q Building out.txt'
+echo 1.2.0 > proj/Version.txt; playgame uat; ok "play rebuilds an older one, without packing" '[ $code = 0 ] && grep -q "Starting version 1.2.0" out.txt && [ ! -e $S/QuarterMileLadder-Windows.zip ]'
+echo 1.3.0 > proj/Version.txt; playgame badtool; ok "play explains a failed build" '[ $code = 1 ] && grep -q "no luck" out.txt'
 [ $fail = 0 ] || cat out.txt; exit $fail

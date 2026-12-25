@@ -71,6 +71,22 @@ void QmlGraphics::Apply(const QML::Graphics& Settings)
 	SetVar(TEXT("r.VSyncEditor"), Settings.vsync ? TEXT("1") : TEXT(""));
 	SetVar(TEXT("r.MotionVectorSimulation"), TEXT("1")); // lets the stage say where things were a moment ago
 	SetVar(TEXT("t.MaxFPS"), Caps[Settings.cap]);
+
+	// how fine the shadows are: sharper maps, more samples in the soft edges, and room to keep them all
+	const int32 Shade = FMath::Clamp(Settings.shadow, 0, 3);
+	const TCHAR* const Far[] = { TEXT("0.5"), TEXT("0.5"), TEXT("-1.0"), TEXT("-1.5") };
+	const TCHAR* const Local[] = { TEXT("1.0"), TEXT("0.5"), TEXT("0.0"), TEXT("-0.75") };
+	const TCHAR* const Rays[] = { TEXT("2"), TEXT("4"), TEXT("8"), TEXT("16") };
+	const TCHAR* const Steps[] = { TEXT("2"), TEXT("4"), TEXT("6"), TEXT("8") };
+	const TCHAR* const Pages[] = { TEXT("2048"), TEXT("2048"), TEXT("4096"), TEXT("8192") };
+	SetVar(TEXT("r.Shadow.Virtual.ResolutionLodBiasDirectional"), Far[Shade]);
+	SetVar(TEXT("r.Shadow.Virtual.ResolutionLodBiasDirectionalMoving"), Far[Shade]);
+	SetVar(TEXT("r.Shadow.Virtual.ResolutionLodBiasLocal"), Local[Shade]);
+	SetVar(TEXT("r.Shadow.Virtual.SMRT.RayCountDirectional"), Rays[Shade]);
+	SetVar(TEXT("r.Shadow.Virtual.SMRT.SamplesPerRayDirectional"), Steps[Shade]);
+	SetVar(TEXT("r.Shadow.Virtual.SMRT.RayCountLocal"), Rays[Shade]);
+	SetVar(TEXT("r.Shadow.Virtual.SMRT.SamplesPerRayLocal"), Steps[Shade]);
+	SetVar(TEXT("r.Shadow.Virtual.MaxPhysicalPages"), Pages[Shade]);
 }
 
 void QmlGraphics::Restore()

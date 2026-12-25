@@ -2014,8 +2014,10 @@ void SQmlUI::Settings()
 	}
 
 	Pick(TEXT("Lighting"), TEXT("Low turns off bounced light and dims far street lights."), G.light, &QML::Graphics::light, { TEXT("Low"), TEXT("Medium"), TEXT("High"), TEXT("Ultra") });
-	Pick(TEXT("Shadows"), FString(), G.shadow, &QML::Graphics::shadow, { TEXT("Off"), TEXT("Some"), TEXT("Full") });
-	Pick(TEXT("Effects"), TEXT("Sun rays, lamp beams in the haze and glow."), G.effects, &QML::Graphics::effects, { TEXT("Low"), TEXT("Full") });
+	Pick(TEXT("Shadows"), TEXT("Some leaves out the sun's shadows. Ultra is the sharpest and gives more street lights shadows, but needs a strong graphics card."), G.shadow, &QML::Graphics::shadow, { TEXT("Off"), TEXT("Some"), TEXT("High"), TEXT("Ultra") });
+	Pick(TEXT("Effects"), TEXT("Tire smoke, dust, engine smoke and sparks. Higher makes more of it, and it hangs around longer."), G.smoke, &QML::Graphics::smoke, { TEXT("Low"), TEXT("Medium"), TEXT("High"), TEXT("Ultra") });
+	Pick(TEXT("Draw distance"), TEXT("How far away trees, parked cars, traffic and people are drawn in the open world. Buildings and roads always are."), G.reach, &QML::Graphics::reach, { TEXT("Near"), TEXT("Medium"), TEXT("Far"), TEXT("Everything") });
+	Pick(TEXT("Light effects"), TEXT("Sun rays, lamp beams in the haze and glow."), G.effects, &QML::Graphics::effects, { TEXT("Low"), TEXT("Full") });
 	Pick(TEXT("Crowd"), TEXT("Fewer dancers helps an older processor."), G.crowd, &QML::Graphics::crowd, { TEXT("None"), TEXT("Half"), TEXT("Full") });
 	Pick(TEXT("Camera shake"), TEXT("How much speed, nitrous and crashes rattle the view."), G.shake, &QML::Graphics::shake, { TEXT("Off"), TEXT("Light"), TEXT("Full") });
 	Pick(TEXT("Motion blur"), TEXT("Smears the picture at speed. Off is sharpest."), G.blur, &QML::Graphics::blur, { TEXT("Off"), TEXT("Light"), TEXT("Full") });

@@ -33,7 +33,7 @@ struct Xf {
 };
 
 // Each surface kind is one Unreal material; the colour comes from the vertices.
-enum Surface { Paint, Matte, Metal, Glass, Glow, Road, Smoke, Clear, SatinPaint, FlatPaint, CandyPaint, PearlPaint, FlipPaint, ChromePaint, Flesh, Fabric, Leather, Hair_, Eye, Water, Street, Slabs, Lawn, Sand, Wall, Dome, SurfaceCount };
+enum Surface { Paint, Matte, Metal, Glass, Glow, Road, Smoke, Clear, SatinPaint, FlatPaint, CandyPaint, PearlPaint, FlipPaint, ChromePaint, Flesh, Fabric, Leather, Hair_, Eye, Water, Street, Slabs, Lawn, Sand, Wall, Dome, Billow, SurfaceCount };
 inline bool IsPaint(int k) { return k == Paint || (k >= SatinPaint && k <= ChromePaint); }
 struct Skin { Surface kind; unsigned char r, g, b, a; };
 Skin Make(Surface kind, const std::string& hex, float glow = 0); // glow 0-10
@@ -74,7 +74,7 @@ MeshPtr Batter(const CarModel& m, const MeshPtr& clean, const Dents& d); // the 
 
 MeshPtr MakeStrip(int venue = 0, float End = static_cast<float>(Finish)); // End: where the finish line is // 0 city, 1 docks, 2 desert, 3 mountain
 MeshPtr MakeBulb(const char* hex, float glow);
-MeshPtr MakePuff(bool soot = false);
+MeshPtr MakePuff(); // a card for smoke or dust, drawn by its material
 MeshPtr MakeChute();                                                                // trailing towards -x from where it is tied
 MeshPtr MakeBurst();                                                                // a backfire, pointing back from 0
 MeshPtr MakeConfetti(int i);

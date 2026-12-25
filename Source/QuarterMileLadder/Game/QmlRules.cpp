@@ -438,9 +438,9 @@ std::vector<std::string> StockKeys() { return {"SpaceBar", "-", "Up", "LeftShift
 std::vector<double> StockPads() { return {.072, .843, .784, .876, .91, .843, .1, .838, .73, .876, .832, .843, .928, .843, .225, .838}; }
 Graphics GraphicsPreset(int level, const Graphics& now) {
 	Graphics g; g.vsync = now.vsync; g.fps = now.fps; g.cap = now.cap; g.shake = now.shake; g.blur = now.blur; g.upscaler = now.upscaler == 1 ? 0 : now.upscaler;
-	if (level == 0) { g.scale = 4; g.light = g.shadow = g.effects = g.crowd = 0; if (g.upscaler == 0) g.upscaler = 1; }
-	if (level == 1) { g.scale = 2; g.light = g.shadow = g.effects = g.crowd = 1; }
-	if (level == 3) { g.scale = 1; g.light = 3; }
+	if (level == 0) { g.scale = 4; g.light = g.shadow = g.effects = g.crowd = g.smoke = g.reach = 0; if (g.upscaler == 0) g.upscaler = 1; }
+	if (level == 1) { g.scale = 2; g.light = g.shadow = g.effects = g.crowd = g.smoke = 1; }
+	if (level == 3) { g.scale = 1; g.light = g.shadow = g.smoke = g.reach = 3; }
 	return g;
 }
 
@@ -479,7 +479,7 @@ template <class A> void LoveFields(A& a, Love& l) { a.F("who", l.who); a.F("mood
 template <class A> void KidFields(A& a, Kid& k) { a.F("n", k.n); a.F("of", k.of); a.F("born", k.born); a.F("last", k.last); }
 template <class A> void JobFields(A& a, JobLog& j) { a.F("id", j.id); a.F("n", j.n); a.F("last", j.last); }
 template <class A> void SaveFields(A& a, SaveState& s) { a.F("cash", s.cash); a.F("updates", s.updates); a.F("medals", s.medals); a.F("showBest", s.showBest); a.F("stripBest", s.stripBest); a.F("ovalBest", s.ovalBest); a.F("crated", s.crated); a.F("xp", s.xp); a.F("car", s.car); a.F("beat", s.beat); a.F("mute", s.mute); a.F("bright", s.bright); a.F("buttons", s.buttons); a.F("pads", s.pads); a.F("padSize", s.padSize); a.F("steer", s.steer); a.F("difficulty", s.difficulty); a.F("races", s.races); a.F("name", s.name); a.F("fame", s.fame); a.F("deal", s.deal); a.F("dealLeft", s.dealLeft); a.F("dealCar", s.dealCar); a.F("dist", s.dist); a.F("bossWins", s.bossWins); a.F("bossTier", s.bossTier); a.F("bossCar", s.bossCar); a.F("bossDist", s.bossDist); a.F("venue", s.venue); a.F("burnout", s.burnout); a.F("dents", s.dents); a.F("vol", s.vol); a.F("keys", s.keys);
-	Graphics& g = s.gfx; a.F("gScale", g.scale); a.F("gUpscaler", g.upscaler); a.F("gLight", g.light); a.F("gShadow", g.shadow); a.F("gEffects", g.effects); a.F("gCrowd", g.crowd); a.F("gCap", g.cap); a.F("gShake", g.shake); a.F("gBlur", g.blur); a.F("gVsync", g.vsync); a.F("gFps", g.fps); }
+	Graphics& g = s.gfx; a.F("gScale", g.scale); a.F("gUpscaler", g.upscaler); a.F("gLight", g.light); a.F("gShadow", g.shadow); a.F("gEffects", g.effects); a.F("gSmoke", g.smoke); a.F("gReach", g.reach); a.F("gCrowd", g.crowd); a.F("gCap", g.cap); a.F("gShake", g.shake); a.F("gBlur", g.blur); a.F("gVsync", g.vsync); a.F("gFps", g.fps); }
 int Fit(int v, size_t n) { return v < 0 || v >= static_cast<int>(n) ? 0 : v; }
 bool Hex(const std::string& s) { return s.size() == 7 && s[0] == '#' && s.find_first_not_of("0123456789abcdefABCDEF", 1) == std::string::npos; }
 }
@@ -502,7 +502,7 @@ bool SaveState::Read(const std::string& text, SaveState& out) {
 	if (s.bossWins < 0 || s.bossWins >= SeriesWins || s.bossTier < 0 || s.bossTier > 4) { s.bossWins = 0; s.bossTier = s.bossCar = -1; }
 	if (!parts[0].m.count("races")) for (int& b : s.beat) if (b >= 4) b = LadderRaces; // tiers cleared when they had four races stay cleared
 	s.races = LadderRaces; s.name = CleanName(s.name);
-	{ const Graphics d; Graphics& g = s.gfx; const auto ok = [](int& v, int n, int other) { if (v < 0 || v >= n) v = other; }; ok(g.scale, 6, d.scale); ok(g.upscaler, 3, d.upscaler); ok(g.light, 4, d.light); ok(g.shadow, 3, d.shadow); ok(g.effects, 2, d.effects); ok(g.crowd, 3, d.crowd); ok(g.cap, 4, d.cap); ok(s.padSize, 3, 1); ok(s.steer, 3, 1); s.vol.resize(5, 8); for (int& v : s.vol) ok(v, 11, 8); { const std::vector<std::string> keys = StockKeys(); while (s.keys.size() < keys.size()) s.keys.push_back(keys[s.keys.size()]); s.keys.resize(keys.size()); } const std::vector<double> spots = StockPads(); s.pads.resize(spots.size(), -1); for (size_t i = 0; i < spots.size(); i++) if (!(s.pads[i] >= 0 && s.pads[i] <= 1)) s.pads[i] = spots[i]; }
+	{ const Graphics d; Graphics& g = s.gfx; const auto ok = [](int& v, int n, int other) { if (v < 0 || v >= n) v = other; }; ok(g.scale, 6, d.scale); ok(g.upscaler, 3, d.upscaler); ok(g.light, 4, d.light); ok(g.shadow, 4, d.shadow); ok(g.smoke, 4, d.smoke); ok(g.reach, 4, d.reach); ok(g.effects, 2, d.effects); ok(g.crowd, 3, d.crowd); ok(g.cap, 4, d.cap); ok(s.padSize, 3, 1); ok(s.steer, 3, 1); s.vol.resize(5, 8); for (int& v : s.vol) ok(v, 11, 8); { const std::vector<std::string> keys = StockKeys(); while (s.keys.size() < keys.size()) s.keys.push_back(keys[s.keys.size()]); s.keys.resize(keys.size()); } const std::vector<double> spots = StockPads(); s.pads.resize(spots.size(), -1); for (size_t i = 0; i < spots.size(); i++) if (!(s.pads[i] >= 0 && s.pads[i] <= 1)) s.pads[i] = spots[i]; }
 	for (size_t i = 1; i < parts.size(); i++) { // a damaged or older save must never index outside a table
 		if (kinds[i] == "[love]") { Love l; LoveFields(parts[i], l); if (Find(Girls, l.who) && l.mood == l.mood) p.loves.push_back(l); continue; }
 		if (kinds[i] == "[kid]") { Kid k; KidFields(parts[i], k); if (Find(Girls, k.of)) p.kids.push_back(k); continue; }

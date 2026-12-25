@@ -22,7 +22,7 @@ void Director::StartStreet(int i) {
 	Go(Scene::City); for (const Rig& r : cars) Show(r, true);
 	Update(0);
 }
-void Director::Spark(const V3& at, int count) { for (int i = 0; i < count; i++) { Bit& b = sparks[nextSpark++ % sparks.size()]; b.life = Rand(.25f, .85f); b.size = Rand(.35f, 1.15f); const float a = Rand(0, Tau), out = Rand(1, 9); b.vel = V3(std::cos(a) * out, std::sin(a) * out, Rand(.6f, 6.5f)); objs[b.obj].at = Xf::At(at + V3(Rand(-.15f, .15f), Rand(-.15f, .15f), Rand(-.1f, .1f))); } }
+void Director::Spark(const V3& at, int count) { static const float more[4] = {.5f, .8f, 1, 1.6f}; const int all = std::max(1, RoundInt(static_cast<float>(count) * more[career.S.gfx.smoke])); for (int i = 0; i < all; i++) { Bit& b = sparks[nextSpark++ % sparks.size()]; b.life = Rand(.25f, .85f); b.size = Rand(.35f, 1.15f); const float a = Rand(0, Tau), out = Rand(1, 9); b.vel = V3(std::cos(a) * out, std::sin(a) * out, Rand(.6f, 6.5f)); objs[b.obj].at = Xf::At(at + V3(Rand(-.15f, .15f), Rand(-.15f, .15f), Rand(-.1f, .1f))); } }
 // bits of bodywork, a kick of dust and a jolt through the camera
 void Director::Shatter(const V3& at, const V3& vel, const std::string& paint, int count) {
 	auto& kit = bits_[paint]; if (!kit[0]) for (int i = 0; i < 10; i++) kit[static_cast<size_t>(i)] = MakeShard(i, paint);
@@ -54,7 +54,7 @@ void Director::StreetUpdate(float dt) {
 	S.crashes.clear(); for (int k : S.dropped) { calls.push_back(k ? "ELIMINATED " + S.r[static_cast<size_t>(k)].name : "YOU ARE ELIMINATED"); sounds.push_back(k ? Sound::Win : Sound::Lose); } S.dropped.clear(); place();
 	for (int k = 0; k < Grid; k++) { const Racer& q = S.r[static_cast<size_t>(k)]; const Xf at = CarAt(k); const V3 hood = at.p + at.Turn(cars[k].model.hood);
 		Smolder(hood, k == 0 && S.blown ? 0 : q.hp, q.wrecked && !q.cut, dt); Damage(cars[k], q.dent); if (TearOff(cars[k], q.lost, true)) { const V3 d = at.p - me; if (k == 0) calls.push_back(LostWheels(q.lost) ? "PARTS LOST: YOU LOST A WHEEL" : "PARTS RIPPED OFF"); else if (q.lastHit == 0) calls.push_back(q.name + " IS FALLING APART"); if (Dot(d, d) < 2500) sounds.push_back(Sound::Crash); }
-		if (q.v > 60 && (std::abs(q.steer) > .8 && q.v > 220) && Rand(0, 1) < 9 * dt) Puff(at.p + at.x * -1.4f + V3(0, 0, .2f), .38f); }
+		if (q.v > 60 && (std::abs(q.steer) > .8 && q.v > 220) && Rand(0, 1) < 18 * dt) Puff(at.p + at.x * -1.4f + at.y * Rand(-.7f, .7f) + V3(0, 0, .15f), .6f); }
 	Dance(); Bits(dt);
 	if (S.over) { Podium(); return; }
 

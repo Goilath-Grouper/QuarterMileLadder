@@ -3,6 +3,7 @@
 param(
     [string]$Engine = '',     # Unreal's Engine folder, if it can't be found by itself
     [string]$Tool = '',       # for testing: what to run instead of Unreal's packager
+    [switch]$ForPlay,         # only build it, for Play Game: nothing to pack or post
     [switch]$NoAsk
 )
 $ErrorActionPreference = 'Stop'
@@ -14,7 +15,7 @@ $Extra = Join-Path $PSScriptRoot 'Share'
 $Title = 'Quarter Mile Ladder'
 
 function Say([string]$text, [string]$color = 'White') { Write-Host $text -ForegroundColor $color }
-function Finish([int]$code) { if (-not $NoAsk) { Write-Host ''; [void](Read-Host 'Press Enter to close this window') }; exit $code }
+function Finish([int]$code) { if (-not $NoAsk -and -not $ForPlay) { Write-Host ''; [void](Read-Host 'Press Enter to close this window') }; exit $code }
 function Remove-Tree([string]$path) { if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Recurse -Force } }
 function Find-Engine {
     if ($Engine) { return $Engine }
@@ -31,19 +32,38 @@ function Find-Engine {
     return ''
 }
 
+function Get-Missing { # materials the game wants that Unreal hasn't made here yet
+    $names = [regex]::Matches((Get-Content -LiteralPath (Join-Path $Project 'Content/Python/init_unreal.py') -Raw), '(?m)^\s+"(M_\w+)":') | ForEach-Object { $_.Groups[1].Value }
+    return @($names | Where-Object { -not (Test-Path -LiteralPath (Join-Path $Project "Content/QML/$_.uasset")) })
+}
+function Make-Materials([string]$root) { # Unreal makes them in the background, without its window
+    Say 'Getting the materials ready. This can take a few minutes...'
+    if (-not (Test-Path -LiteralPath $Out)) { [void](New-Item -ItemType Directory -Path $Out) }
+    $log = Join-Path $Out 'materials.log'
+    $ErrorActionPreference = 'Continue'
+    & (Join-Path $root 'Build/BatchFiles/Build.bat') QuarterMileLadderEditor Win64 Development "-Project=$GameFile" -WaitMutex -NoHotReload 2>&1 | ForEach-Object { "$_" } | Tee-Object -FilePath $log | ForEach-Object { Write-Host "    $_" -ForegroundColor DarkGray }
+    if ($LASTEXITCODE -eq 0) {
+        $job = Join-Path ([IO.Path]::GetTempPath()) 'qml_materials.py'
+        [IO.File]::WriteAllText($job, "import init_unreal`ninit_unreal.build()`n")
+        $p = Start-Process -FilePath (Join-Path $root 'Binaries/Win64/UnrealEditor-Cmd.exe') -ArgumentList "`"$GameFile`" -run=pythonscript -script=`"$job`" -unattended -nosplash -nopause" -NoNewWindow -Wait -PassThru
+        Remove-Item -LiteralPath $job -Force -ErrorAction SilentlyContinue
+    }
+    $ErrorActionPreference = 'Stop'
+}
+
 try {
-    Say 'SHARE QUARTER MILE LADDER' 'Magenta'
+    if (-not $ForPlay) { Say 'SHARE QUARTER MILE LADDER' 'Magenta' }
     $version = (Get-Content -LiteralPath (Join-Path $Project 'Version.txt') -Raw).Trim()
     if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Version.txt should hold a number like 1.2.0.' }
-    $made = @(Get-ChildItem -Path (Join-Path $Project 'Content/QML') -Filter '*.uasset' -ErrorAction SilentlyContinue).Count
-    if ($made -lt 10) { throw "The game's materials haven't been made yet. Open QuarterMileLadder.uproject once, press Play to check that it works, close Unreal, and run this again." }
     if ($env:OS -eq 'Windows_NT') { while (@(Get-Process -Name 'UnrealEditor*' -ErrorAction SilentlyContinue).Count) { [void](Read-Host 'Close Unreal first, then press Enter') } }
     $run = $Tool
     if (-not $run) {
         $root = Find-Engine
         if (-not $root) { throw 'Unreal Engine 5.8 was not found on this computer.' }
         $run = Join-Path $root 'Build/BatchFiles/RunUAT.bat'
+        if (@(Get-Missing).Count) { Make-Materials $root }
     }
+    if (@(Get-Missing).Count) { throw "Some of the game's materials haven't been made yet. Open QuarterMileLadder.uproject once, wait until it has loaded, close Unreal, and run this again." }
 
     Say "Building version $version. The first time takes 20 minutes or more, and the computer will be busy..."
     if (-not (Test-Path -LiteralPath $Out)) { [void](New-Item -ItemType Directory -Path $Out) }
@@ -79,6 +99,8 @@ try {
     # nothing of the project itself may slip through
     $leak = @(Get-ChildItem -LiteralPath $folder -Recurse -File | Where-Object { $_.Extension -in @('.cpp', '.h', '.cs', '.pdb', '.py') -and $_.FullName -notmatch '[\\/]Engine[\\/]' })
     foreach ($f in $leak) { Remove-Item -LiteralPath $f.FullName -Force }
+
+    if ($ForPlay) { Say 'Done.' 'Green'; exit 0 }
 
     $zip = Join-Path $Out 'QuarterMileLadder-Windows.zip'
     if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }

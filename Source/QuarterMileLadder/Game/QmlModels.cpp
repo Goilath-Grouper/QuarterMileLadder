@@ -203,7 +203,7 @@ MeshPtr Simplify(const Mesh& m, float cell) {
 
 /* ---- people and small things ---- */
 MeshPtr MakeBulb(const char* hex, float glow) { auto b = std::make_shared<Mesh>(); b->Ball(Make(glow > 0 ? Glow : Matte, hex, glow), V3(), V3(.1f, .15f, .15f), 8, 16); return b; }
-MeshPtr MakePuff(bool soot) { auto b = std::make_shared<Mesh>(); const Skin k = Make(Smoke, soot ? "#26262a" : "#c9ccd8"); const float at[5][4] = {{0, 0, 0, .4f}, {.26f, .1f, .08f, .28f}, {-.22f, .16f, .12f, .3f}, {.02f, -.27f, .05f, .27f}, {-.05f, .04f, .3f, .25f}}; for (const auto& q : at) b->Ball(k, V3(q[0], q[1], q[2]), V3(q[3], q[3], q[3] * .92f), 9, 14); return b; } // a billow, not a bubble
+MeshPtr MakePuff() { auto b = std::make_shared<Mesh>(); b->Quad(Make(Billow, "#ffffff"), V3(0, -1, -1), V3(0, 1, -1), V3(0, 1, 1), V3(0, -1, 1), V3(1, 0, 0)); Part& p = b->part[Billow]; p.grain.clear(); for (const V3& v : p.v) p.grain.push_back(V3(v.y * .5f + .5f, 0, v.z * .5f + .5f)); return b; }
 MeshPtr MakeConfetti(int i) { const char* const c[5] = {"#ff2bd6", "#22e5ff", "#c44dff", "#3dff9a", "#ffd21f"}; auto b = std::make_shared<Mesh>(); b->Box(Make(Glow, c[i % 5], 1.5f), V3(), V3(.17f, .11f, .01f)); return b; }
 MeshPtr MakeRoom() {
 	auto p = std::make_shared<Mesh>(); p->Box(Make(Road, "#17151f"), V3(0, 0, -.36f), V3(46, 46, .2f)); p->Box(Make(Matte, "#221d38"), V3(10, 0, 6), V3(.4f, 46, 13));

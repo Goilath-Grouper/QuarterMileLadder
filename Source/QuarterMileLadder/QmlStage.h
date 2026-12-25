@@ -7,6 +7,7 @@
 
 class UDirectionalLightComponent;
 class UExponentialHeightFogComponent;
+class UMaterialInstanceDynamic;
 class UMaterialInterface;
 class UPostProcessComponent;
 class UProceduralMeshComponent;
@@ -45,6 +46,8 @@ private:
 	UPROPERTY()
 	TArray<TObjectPtr<UProceduralMeshComponent>> Components;
 	UPROPERTY()
+	TMap<int32, TObjectPtr<UMaterialInstanceDynamic>> Clouds; // each puff of smoke has its own age and colour
+	UPROPERTY()
 	TArray<TObjectPtr<USpotLightComponent>> Lamps;
 	UPROPERTY()
 	TObjectPtr<USkyLightComponent> Sky;
@@ -61,7 +64,8 @@ private:
 	bool bMaterials = true;
 	bool bFlip = true;
 	int32 Phase = -1, Recapture = 0;
-	bool bSoft = true, bRays = true;
+	bool bSoft = true, bRays = true, bBillows = true;
+	int32 Shade = 2;
 	void Daylight(int32 Now);
 	int32 Frames = 0, MostLamps = 1000;
 };

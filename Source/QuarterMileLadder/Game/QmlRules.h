@@ -106,8 +106,10 @@ struct Graphics {
 	int scale = 0;    // auto, 100%, 67%, 58%, 50%, 33%
 	int upscaler = 0; // TSR, basic, DLSS
 	int light = 2;    // low, medium, high, ultra
-	int shadow = 2;   // off, some, full
+	int shadow = 2;   // off, some, high, ultra
 	int effects = 1;  // low, full
+	int smoke = 2;    // smoke, dust and sparks: low, medium, high, ultra
+	int reach = 1;    // how far off small things are drawn in town: near, medium, far, everything
 	int crowd = 2;    // none, half, full
 	int cap = 0;      // none, 30, 60, 120
 	int shake = 1;    // the camera: none, light, full
